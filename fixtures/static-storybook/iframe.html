@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Static Storybook Fixture</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 32px;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      #storybook-root {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 180px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 120px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+      }
+
+      .button.primary {
+        background: rgb(9, 105, 218);
+        color: white;
+      }
+
+      .button.secondary {
+        background: white;
+        color: rgb(9, 105, 218);
+        border-color: rgb(9, 105, 218);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 4px 10px;
+        background: rgb(218, 251, 225);
+        color: rgb(17, 99, 41);
+        font-size: 12px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="storybook-root"></div>
+    <script>
+      const id = new URLSearchParams(location.search).get("id");
+      const root = document.getElementById("storybook-root");
+
+      if (id === "components-button--primary") {
+        root.innerHTML = '<button class="button primary">Primary Button</button>';
+      } else if (id === "components-button--secondary") {
+        root.innerHTML = '<button class="button secondary">Secondary Button</button>';
+      } else if (id === "components-badge--success") {
+        root.innerHTML = '<span class="badge">Success</span>';
+      } else {
+        root.innerHTML = "<div>Unknown story</div>";
+      }
+    </script>
+  </body>
+</html>

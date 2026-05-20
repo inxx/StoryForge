@@ -1,0 +1,23 @@
+{
+  "name": "storyforge",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storybook to DesignOps Runtime: scanner, Figma-ready IR, sync bundles, Slack notifications, and release notes.",
+  "type": "module",
+  "packageManager": "pnpm@9.15.4",
+  "workspaces": [
+    "packages/*"
+  ],
+  "bin": {
+    "storyforge": "./bin/storyforge.js"
+  },
+  "scripts": {
+    "storyforge": "node ./bin/storyforge.js",
+    "scan:fixture": "node ./bin/storyforge.js scan --url http://127.0.0.1:6006 --out .storyforge --no-snapshots",
+    "serve:fixture": "node fixtures/static-storybook/server.js",
+    "test": "node --test \"packages/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

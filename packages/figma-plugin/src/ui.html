@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #1f2328;
+      }
+
+      label {
+        display: block;
+        margin: 12px 0 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      input,
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+        padding: 8px;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 210px;
+        resize: vertical;
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
+
+      button {
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font: inherit;
+        cursor: pointer;
+        background: #fff;
+      }
+
+      button.primary {
+        border-color: #0969da;
+        background: #0969da;
+        color: #fff;
+      }
+
+      .status {
+        min-height: 18px;
+        margin-top: 10px;
+        color: #57606a;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>StoryForge Sync</h2>
+    <label for="bundleUrl">Local bundle URL</label>
+    <input id="bundleUrl" value="http://127.0.0.1:7349/bundle" />
+
+    <label for="bundleJson">Or paste sync bundle JSON</label>
+    <textarea id="bundleJson" placeholder='{"schemaVersion":"storyforge.sync-bundle.v1", ...}'></textarea>
+
+    <div class="actions">
+      <button id="cancel">Cancel</button>
+      <button id="load">Load URL</button>
+      <button class="primary" id="apply">Apply</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <script>
+      const status = document.getElementById("status");
+      const bundleJson = document.getElementById("bundleJson");
+
+      document.getElementById("cancel").onclick = () => {
+        parent.postMessage({ pluginMessage: { type: "cancel" } }, "*");
+      };
+
+      document.getElementById("load").onclick = async () => {
+        try {
+          const response = await fetch(document.getElementById("bundleUrl").value);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          bundleJson.value = JSON.stringify(await response.json(), null, 2);
+          status.textContent = "Bundle loaded.";
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      };
+
+      document.getElementById("apply").onclick = () => {
+        try {
+          const bundle = JSON.parse(bundleJson.value);
+          parent.postMessage({ pluginMessage: { type: "apply-bundle", bundle } }, "*");
+        } catch (error) {
+          status.textContent = "Paste a valid StoryForge sync bundle JSON.";
+        }
+      };
+    </script>
+  </body>
+</html>
