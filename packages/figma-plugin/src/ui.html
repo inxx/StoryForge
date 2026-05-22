@@ -80,6 +80,7 @@
     <script>
       const status = document.getElementById("status");
       const bundleJson = document.getElementById("bundleJson");
+      let loadedBundle = null;
 
       document.getElementById("cancel").onclick = () => {
         parent.postMessage({ pluginMessage: { type: "cancel" } }, "*");
@@ -89,8 +90,18 @@
         try {
           const response = await fetch(document.getElementById("bundleUrl").value);
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          bundleJson.value = JSON.stringify(await response.json(), null, 2);
-          status.textContent = "Bundle loaded.";
+          loadedBundle = await response.json();
+          bundleJson.value = JSON.stringify(
+            {
+              schemaVersion: loadedBundle.schemaVersion,
+              generatedAt: loadedBundle.generatedAt,
+              stories: loadedBundle.source?.storiesCount,
+              groups: loadedBundle.figmaIr?.componentGroups?.length
+            },
+            null,
+            2
+          );
+          status.textContent = "Bundle loaded in memory.";
         } catch (error) {
           status.textContent = error.message;
         }
@@ -98,7 +109,7 @@
 
       document.getElementById("apply").onclick = () => {
         try {
-          const bundle = JSON.parse(bundleJson.value);
+          const bundle = loadedBundle || JSON.parse(bundleJson.value);
           parent.postMessage({ pluginMessage: { type: "apply-bundle", bundle } }, "*");
         } catch (error) {
           status.textContent = "Paste a valid StoryForge sync bundle JSON.";
